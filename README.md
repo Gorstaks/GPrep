@@ -1,16 +1,8 @@
-#  GPrep
+# GPrep
 
-> **Gorstak Windows System Preparation Tool** - Complete post-installation system optimizer and software installer.
+GPrep automates setup on a fresh Windows installation. The PowerShell script and Control Panel interface can install a large set of programs, change boot options and switch DNS settings.
 
----
-
-##  Overview
-
-GPrep (Gorstak Preparation) is a comprehensive PowerShell-based system preparation and optimization tool designed for fresh Windows installations. It automates software installation via package managers, applies system tweaks, and optimizes Windows settings for performance and security.
-
-The tool includes both a command-line script and a Control Panel applet (CPL) for easy access.
-
----
+**Read the [software list](#installed-software-winget) and [system changes](#system-modifications) first.** Applying the defaults to an existing PC can replace preferences or interfere with managed networking. Some installs may succeed while others fail. There is no single performance improvement you can expect on every PC.
 
 ##  What It Does
 
