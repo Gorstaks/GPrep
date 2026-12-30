@@ -217,6 +217,14 @@ function Add-RestartToBIOS {
 }
 Add-RestartToBIOS
 
+# Preserve Windows TLS defaults. Legacy PowerShell hosts need TLS 1.2 explicitly.
+if ([Net.ServicePointManager]::SecurityProtocol -ne 0) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]3072
+    if ([Enum]::IsDefined([Net.SecurityProtocolType], 'Tls13')) {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
+    }
+}
+
 # Download and install PowerToys
 $downloadUrl = "https://github.com/microsoft/PowerToys/releases/download/v0.82.1/PowerToysSetup-0.82.1-x64.exe"
 $outputPath = "$env:TEMP\PowerToysSetup.exe"
@@ -231,7 +239,8 @@ Start-Process -FilePath $outputPath -Wait
 
 # Install Chocolatey if not already installed
 if (-not (Get-Command choco -ErrorAction SilentlyContinue)) {
-    Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
+    Set-ExecutionPolicy Bypass -Scope Process -Force;
+    iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
 }
 
 # Install additional packages via Chocolatey

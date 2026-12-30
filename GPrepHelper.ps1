@@ -95,6 +95,13 @@ foreach ($app in $skipped) {
 $tempDir = Join-Path $env:TEMP "GPrepInstall"
 if (-not (Test-Path $tempDir)) { New-Item -ItemType Directory -Path $tempDir -Force | Out-Null }
 
+# Preserve Windows TLS defaults. Legacy PowerShell hosts need TLS 1.2 explicitly.
+if ([Net.ServicePointManager]::SecurityProtocol -ne 0) {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]3072
+    if ([Enum]::IsDefined([Net.SecurityProtocolType], 'Tls13')) {
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
+    }
+}
 foreach ($app in $toInstall) {
     Write-Host "`n[$($app.name)]" -ForegroundColor Cyan
     try {
@@ -104,7 +111,6 @@ foreach ($app in $toInstall) {
                 if (-not (Get-Command choco -ErrorAction SilentlyContinue)) {
                     Write-Host "  Installing Chocolatey..." -ForegroundColor Yellow
                     Set-ExecutionPolicy Bypass -Scope Process -Force
-                    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
                     iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
                 }
                 Write-Host "  Using Chocolatey: $($cfg.choco)" -ForegroundColor Gray
@@ -113,7 +119,6 @@ foreach ($app in $toInstall) {
                 $url = $cfg.url
                 $outFile = Join-Path $tempDir $cfg.filename
                 Write-Host "  Downloading from $url ..." -ForegroundColor Gray
-                [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
                 Invoke-WebRequest -Uri $url -OutFile $outFile -UseBasicParsing -ErrorAction Stop
                 Write-Host "  Running installer..." -ForegroundColor Gray
                 if ($cfg.isZip) {
@@ -139,7 +144,6 @@ foreach ($app in $toInstall) {
                 } else {
                     Write-Host "  Chocolatey not installed. Installing..." -ForegroundColor Yellow
                     Set-ExecutionPolicy Bypass -Scope Process -Force
-                    [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
                     iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
                     choco install $cfg.choco -y --no-progress
                 }
